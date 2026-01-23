@@ -1,0 +1,54 @@
+{
+"expo": {
+    "name": "HuyFood",
+    "slug": "huyfood",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    // Đây là file icon bạn vừa bỏ vào assets
+    "icon": "./assets/icon.png", 
+    "userInterfaceStyle": "light",
+    "splash": {
+      // Đây là file ảnh hiện giữa màn hình chờ
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      // SỬA MÀU NỀN Ở ĐÂY. Ví dụ màu trắng là #ffffff, màu cam là #EE4D2D
+      "backgroundColor": "#ffffff" 
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "backgroundColor": "#000000"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
