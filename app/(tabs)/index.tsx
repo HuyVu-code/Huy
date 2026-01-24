@@ -261,6 +261,19 @@ export default function HomeScreen() {
         </View>
       </ScrollView>
 
+      {/* 🟢 CODE MỚI THÊM: NÚT CHAT AI (Luôn hiển thị) */}
+      <TouchableOpacity
+        style={styles.chatAiButton}
+        activeOpacity={0.8}
+        onPress={() => router.push("/chat-ai")}
+      >
+        {/* Icon Chat */}
+        <Ionicons name="chatbubble-ellipses" size={28} color="#fff" />
+        {/* Chấm xanh Online */}
+        <View style={styles.onlineDot} />
+      </TouchableOpacity>
+      {/* 🟢 KẾT THÚC CODE MỚI */}
+
       {/* Thanh giỏ hàng nổi - CHỈ MỞ MODAL */}
       {cart.length > 0 && (
         <View style={styles.cartFloat}>
@@ -536,4 +549,34 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   goCheckoutText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
+
+  // 🟢 STYLE CHO NÚT CHAT AI (MỚI THÊM)
+  chatAiButton: {
+    position: "absolute",
+    bottom: 100, // Đặt cao hơn thanh giỏ hàng (giỏ hàng ở bottom 20 + cao 60 = 80)
+    right: 20,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: "#EE4D2D",
+    justifyContent: "center",
+    alignItems: "center",
+    elevation: 8,
+    zIndex: 999, // Đảm bảo luôn nổi trên cùng
+    shadowColor: "#EE4D2D",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 5,
+  },
+  onlineDot: {
+    position: "absolute",
+    top: 14,
+    right: 14,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: "#4CAF50", // Màu xanh lá online
+    borderWidth: 1.5,
+    borderColor: "#EE4D2D",
+  },
 });

@@ -38,11 +38,14 @@ export default function CheckoutScreen() {
   const [displayAddress, setDisplayAddress] = useState(
     params.address || "Thủ Đức, TP. Hồ Chí Minh",
   );
+
+  // Mặc định là Tiền mặt nếu chưa chọn gì
   const [paymentMethod, setPaymentMethod] = useState(
     (params.displayPayment as string) ||
-      (params.selectedPayment as string) ||
-      "Tiền mặt",
+    (params.selectedPayment as string) ||
+    "Tiền mặt",
   );
+
   const [voucherName, setVoucherName] = useState(
     (params.voucherName as string) || "Chọn mã giảm giá",
   );
@@ -87,7 +90,7 @@ export default function CheckoutScreen() {
     setVoucherModalVisible(false);
   };
 
-  // --- HÀM XỬ LÝ LƯU ĐƠN HÀNG VÀ CHUYỂN TRANG (FIXED) ---
+  // --- HÀM XỬ LÝ LƯU ĐƠN HÀNG VÀ CHUYỂN TRANG ---
   const handleFinalOrder = async () => {
     if (isOrdering) return; // Chống double-click
 
@@ -111,28 +114,32 @@ export default function CheckoutScreen() {
       // 2. Lưu vào Firebase Firestore
       await addDoc(collection(db, "orders"), orderData);
 
-      // 3. Kiểm tra phương thức thanh toán để điều hướng
+      // 3. Kiểm tra phương thức thanh toán
+      // Nếu tên phương thức chứa chữ "ATM", "Banking", "Chuyển khoản" hoặc "QR"
       const isATM =
         paymentMethod.toLowerCase().includes("atm") ||
-        paymentMethod.toLowerCase().includes("banking");
+        paymentMethod.toLowerCase().includes("banking") ||
+        paymentMethod.toLowerCase().includes("chuyển khoản") ||
+        paymentMethod.toLowerCase().includes("qr");
 
       if (isATM) {
+        // 👉 CHUYỂN SANG TRANG MÃ QR (Đã fix tên biến totalPrice)
         router.push({
           pathname: "/payment-qr",
           params: {
-            bankName: params.bankName || "TPBank",
-            total: finalTotal,
+            totalPrice: finalTotal, // Quan trọng: Phải là totalPrice để khớp bên kia
             orderId: orderData.orderCode,
           },
-        });
+        } as any);
       } else {
-        router.push("/(tabs)/orders" as any);
+        // 👉 NẾU TIỀN MẶT -> THÀNH CÔNG LUÔN
+        router.push("/order-success" as any);
       }
     } catch (error) {
       console.error("Lỗi đặt hàng:", error);
       Alert.alert("Lỗi", "Không thể kết nối Server. Vui lòng thử lại!");
     } finally {
-      setIsOrdering(false); // Kết thúc trạng thái chờ
+      setIsOrdering(false);
     }
   };
 
@@ -201,13 +208,17 @@ export default function CheckoutScreen() {
             router.push({
               pathname: "/payment-method",
               params: { ...params, currentMethod: paymentMethod },
-            })
+            } as any)
           }
           style={styles.menuRow}
         >
           <Ionicons name="card-outline" size={20} color="#EE4D2D" />
           <Text style={styles.menuText}>Thanh toán</Text>
-          <Text style={styles.menuValue}>{paymentMethod}</Text>
+
+          {/* Hiển thị tên phương thức ngắn gọn */}
+          <Text style={[styles.menuValue, { maxWidth: 150 }]} numberOfLines={1}>
+            {paymentMethod}
+          </Text>
           <Ionicons name="chevron-forward" size={16} color="#999" />
         </TouchableOpacity>
 

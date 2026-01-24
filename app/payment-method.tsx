@@ -11,13 +11,7 @@ import {
   View,
 } from "react-native";
 
-const BANKS = [
-  { id: "vcb", name: "Vietcombank" },
-  { id: "tcb", name: "Techcombank" },
-  { id: "vpb", name: "VPBank" },
-  { id: "mb", name: "MB Bank" },
-  { id: "acb", name: "ACB" },
-];
+// 👇 ĐÃ XÓA LIST NGÂN HÀNG (BANKS) KHÔNG CẦN THIẾT NỮA
 
 const METHODS = [
   {
@@ -27,18 +21,18 @@ const METHODS = [
     sub: "Thanh toán khi nhận hàng",
   },
   {
+    id: "banking", // Sửa cái này thành QR Code
+    title: "Chuyển khoản / VietQR",
+    icon: "qr-code-outline", // Đổi icon thành mã QR cho hợp
+    sub: "Quét mã QR, tự động xác nhận",
+    // ❌ Đã xóa thuộc tính hasBanks: true
+  },
+  {
     id: "card",
     title: "Thẻ Tín dụng/ Ghi nợ",
     icon: "card-outline",
     sub: "Visa, Mastercard, JCB",
     hasAdd: true,
-  },
-  {
-    id: "banking",
-    title: "ATM/ Internet Banking",
-    icon: "business-outline",
-    sub: "Thanh toán qua ứng dụng ngân hàng",
-    hasBanks: true,
   },
 ];
 
@@ -50,40 +44,32 @@ export default function PaymentMethodScreen() {
   const currentMethod = (params.currentMethod as string) || "Tiền mặt";
 
   const [selected, setSelected] = useState(currentMethod);
-  const [selectedBank, setSelectedBank] = useState("");
 
   useEffect(() => {
     if (cardLabel) setSelected("Thẻ Tín dụng/ Ghi nợ");
   }, [cardLabel]);
 
-  const onSelectBank = (bankName: string) => {
-    setSelectedBank(bankName);
-    setSelected("ATM/ Internet Banking");
-  };
-
   const handleConfirm = () => {
     let displayPayment = selected;
 
-    if (selected === "ATM/ Internet Banking" && !selectedBank) {
-      alert("Vui lòng chọn ngân hàng thanh toán!");
-      return;
-    }
-
+    // Logic hiển thị tên đẹp hơn
     if (selected === "Thẻ Tín dụng/ Ghi nợ" && cardLabel) {
       displayPayment = `Visa (${cardLabel})`;
-    } else if (selected === "ATM/ Internet Banking" && selectedBank) {
-      displayPayment = `ATM (${selectedBank})`;
+    }
+    // 👇 Không cần check selectedBank nữa, cứ chọn QR là chốt
+    else if (selected === "Chuyển khoản / VietQR") {
+      displayPayment = "Chuyển khoản / VietQR";
     }
 
     router.push({
-      pathname: "/checkout",
+      pathname: "/checkout", // Quay về trang Checkout
       params: {
         ...params,
         selectedPayment: selected,
         displayPayment: displayPayment,
-        bankName: selectedBank,
+        // Không cần bankName nữa
       },
-    });
+    } as any);
   };
 
   return (
@@ -135,39 +121,13 @@ export default function PaymentMethodScreen() {
               </View>
             </TouchableOpacity>
 
-            {item.hasBanks && selected === "ATM/ Internet Banking" && (
-              <View style={styles.bankList}>
-                {BANKS.map((bank) => (
-                  <TouchableOpacity
-                    key={bank.id}
-                    style={styles.bankItem}
-                    onPress={() => onSelectBank(bank.name)}
-                  >
-                    <Text
-                      style={[
-                        styles.bankName,
-                        selectedBank === bank.name && styles.bankActive,
-                      ]}
-                    >
-                      {bank.name}
-                    </Text>
-                    {selectedBank === bank.name && (
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={18}
-                        color="#EE4D2D"
-                      />
-                    )}
-                  </TouchableOpacity>
-                ))}
-              </View>
-            )}
+            {/* 👇 ĐÃ XÓA ĐOẠN RENDER LIST NGÂN HÀNG Ở ĐÂY */}
 
             {item.hasAdd && (
               <TouchableOpacity
                 style={styles.addCardBtn}
                 onPress={() =>
-                  router.push({ pathname: "/add-card", params: { ...params } })
+                  router.push({ pathname: "/add-card", params: { ...params } } as any)
                 }
               >
                 <Ionicons name="add" size={20} color="#999" />
@@ -240,21 +200,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: "#EE4D2D",
   },
-  bankList: {
-    paddingLeft: 55,
-    paddingRight: 15,
-    paddingBottom: 10,
-    backgroundColor: "#2d2d2d",
-  },
-  bankItem: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 12,
-    borderBottomWidth: 0.5,
-    borderBottomColor: "#444",
-  },
-  bankName: { color: "#999", fontSize: 14 },
-  bankActive: { color: "#EE4D2D", fontWeight: "bold" },
+  // Đã xóa style bankList, bankItem... vì không dùng nữa
   addCardBtn: {
     flexDirection: "row",
     alignItems: "center",
